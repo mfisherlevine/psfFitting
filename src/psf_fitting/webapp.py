@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import os
+import time
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -41,6 +42,7 @@ class Record:
     source_y: float
     source_x: float
     source_width_px: float
+    analysis_ms: float
 
 
 def classify_psf(width_px: float) -> str:
@@ -85,8 +87,10 @@ def build_records() -> list[Record]:
     records: list[Record] = []
     for idx, path in enumerate(files):
         image = np.load(path, mmap_mode="r")
+        t0 = time.perf_counter()
         measurement = measure_image_width(image, max_sources=150, nsigma=8.0, stamp_radius=64)
         source_y, source_x, source_width = _representative_source(image, measurement.width)
+        analysis_ms = (time.perf_counter() - t0) * 1000.0
         records.append(
             Record(
                 idx=idx,
@@ -98,6 +102,7 @@ def build_records() -> list[Record]:
                 source_y=source_y,
                 source_x=source_x,
                 source_width_px=source_width,
+                analysis_ms=analysis_ms,
             )
         )
     return records
@@ -209,6 +214,7 @@ INDEX_HTML = """
           <th>PSF State</th>
           <th>Width (px)</th>
           <th>Sources Used</th>
+          <th>Analysis Time (ms)</th>
           <th>Image File</th>
         </tr>
       </thead>
@@ -219,6 +225,7 @@ INDEX_HTML = """
           <td class="state">{{ rec.state }}</td>
           <td>{{ "%.3f"|format(rec.width_px) }}</td>
           <td>{{ rec.n_sources }}</td>
+          <td>{{ "%.1f"|format(rec.analysis_ms) }}</td>
           <td class="mono">{{ rec.filename }}</td>
         </tr>
       {% endfor %}
