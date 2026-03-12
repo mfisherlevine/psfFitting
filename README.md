@@ -19,3 +19,12 @@ Metric definition:
 - Return robust image scalar `width = median(2 * r50)` across sources.
 
 For near-Gaussian stars, `2*r50` approaches FWHM; in strong defocus it tracks donut diameter scale.
+
+Local web viewer:
+
+```bash
+source .venv/bin/activate
+python -m psf_fitting.webapp
+```
+
+Then open [http://127.0.0.1:5000](http://127.0.0.1:5000).

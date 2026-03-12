@@ -9,7 +9,7 @@ description = "PSF fitting project"
 readme = "README.md"
 requires-python = ">=3.13"
 authors = [{ name = "Merlin" }]
-dependencies = ["numpy>=2.0"]
+dependencies = ["numpy>=2.0", "flask>=3.0", "matplotlib>=3.8"]
 
 [tool.setuptools]
 package-dir = {"" = "src"}
